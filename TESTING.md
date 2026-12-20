@@ -2,12 +2,12 @@
 
 ## Automated tests
 
-The production `dist/` build passed TypeScript checking and nine unit tests on Windows with Node.js 24.20.0. The browser suite uses temporary profiles, installs `dist/` through the browser, and invokes the toolbar action through DevTools. Pointer input is sent through the browser, and the tests assert actual scroll offsets and persisted preferences.
+The production `dist/` build passed TypeScript checking and ten unit tests on Windows with Node.js 24.20.0. The browser suite uses temporary profiles, installs `dist/` through the browser, and invokes the toolbar action through DevTools. Pointer and keyboard input are sent through the browser, and the tests assert actual scroll offsets and persisted preferences.
 
 | Browser installed on the test machine | Headless | Headed |
 | --- | --- | --- |
-| Chrome 159.0.8154.110 | 5 scenario groups passed | 5 scenario groups passed |
-| Brave 159.1.101.67 | 5 scenario groups passed | 5 scenario groups passed |
+| Chrome 159.0.8154.110 | 6 scenario groups passed | 6 scenario groups passed |
+| Brave 159.1.101.67 | 6 scenario groups passed | 6 scenario groups passed |
 
 Coverage in each browser:
 
@@ -15,6 +15,7 @@ Coverage in each browser:
 - Single Up and Down; hold both directions; release, pointer departure, touch cancellation, tab switch, and hide while held.
 - Long documents and images, multiple nested readers, user-selected readers, a programmatically scrollable `overflow: hidden` reader, a separate body scroller, SPA chapter replacement, and pages with no scrolling.
 - Keyboard event delivery, preservation of editable focus, asynchronous keyboard movement, transformed readers, Hybrid fallback, and cancellation without late fallback when hidden.
+- Custom key assignment and clearing, duplicate protection, Up and Down scrolling, hold-to-repeat, input typing, minimized use, and persistence after reload.
 - Dragging and viewport bounds, minimize and restore after reload, separate settings window, live speed changes, show/hide, position reset, and defaults.
 - Element fullscreen, browser-window fullscreen (headed), browser zoom, viewport resize, and no uncaught JavaScript exceptions in the observed browser runs.
 
@@ -30,3 +31,4 @@ A person-operated pass in a regular browser profile and testing on live manga si
 4. Try `?kind=nested`, `?kind=hidden`, `?kind=images`, and `?kind=spa`. On the SPA fixture, click **Next chapter** and use the same controller on the replacement reader.
 5. On `?kind=nested`, use **Fullscreen reader** and also try the browser’s own fullscreen and Zoom menu. Confirm the widget stays inside the page and can still scroll.
 6. On `?kind=keyboard`, compare **Keyboard Compatibility** and **Hybrid**. On `?kind=keyboard&ignore=1`, confirm **Hybrid** falls back to exactly one direct step. On `?kind=input`, focus **Notes** before clicking a controller button; the input text should remain unchanged.
+7. In **Keyboard shortcuts**, assign **I** to Scroll down and **K** to Scroll up. Test tapping and holding on the page, after minimizing, and after reloading and reactivating. Focus **Notes** and confirm **I** types into the field. Clear the shortcut and confirm it no longer scrolls.

@@ -12,6 +12,23 @@ const oneHost = `document.querySelectorAll('#${host}').length`;
 const y = 'window.scrollY';
 const readerY = 'document.querySelector("#reader").scrollTop';
 
+const keyEvents = {
+  i: { key: 'i', code: 'KeyI', windowsVirtualKeyCode: 73, text: 'i' },
+  k: { key: 'k', code: 'KeyK', windowsVirtualKeyCode: 75, text: 'k' },
+  Escape: { key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 },
+  Space: { key: ' ', code: 'Space', windowsVirtualKeyCode: 32, text: ' ' },
+};
+
+function sendKey(tab, name, type, extra = {}) {
+  const { text, ...key } = keyEvents[name];
+  return tab.call('Input.dispatchKeyEvent', { ...key, type, ...(type === 'keyDown' && { text }), ...extra });
+}
+
+async function tapKey(tab, key) {
+  await sendKey(tab, key, 'keyDown');
+  await sendKey(tab, key, 'keyUp');
+}
+
 for (const name of ['Chrome', 'Brave']) {
   const executable = installedBrowser(name);
   test(`${name}: production extension`, { skip: !executable && `${name} executable not found`, timeout: 105_000 }, async (suite) => {
@@ -25,8 +42,11 @@ for (const name of ['Chrome', 'Brave']) {
     const worker = await browser.attach(workerInfo.targetId);
     const open = async (kind) => {
       const tab = await browser.page(`${origin}/?kind=${kind}`);
+      await browser.activate(tab);
+      await eventually(() => tab.evaluate('document.hasFocus()'), `reading tab focused on ${kind}`);
       await browser.trigger(tab);
       await eventually(() => tab.box('#down'), `extension to activate on ${kind}`);
+      await tab.evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))');
       return tab;
     };
     const expectOffset = (tab, expression, value) =>
@@ -40,7 +60,7 @@ for (const name of ['Chrome', 'Brave']) {
       assert.equal(await tab.evaluate(oneHost), 1);
       assert.equal(await tab.evaluate(`document.querySelector('#${host}').shadowRoot`), null);
       await tab.click('#ordinary', false);
-      assert.equal(await tab.evaluate('fixture.ordinary'), 1);
+      await eventually(() => tab.evaluate('fixture.ordinary === 1'), 'ordinary page click');
       await tab.click('#down');
       await expectOffset(tab, y, 80);
       await wait(280);
@@ -249,6 +269,93 @@ for (const name of ['Chrome', 'Brave']) {
       await eventually(async () => (await readSettings()).position === null, 'reset position saved');
       await options.evaluate('document.querySelector("#reset-settings").click()');
       await eventually(async () => (await readSettings()).scrollDistance === 80, 'defaults restored');
+      await browser.send('Target.closeTarget', { targetId: popup.targetId });
+    });
+
+    await suite.test('custom Up and Down shortcuts record, persist, repeat, and leave editable inputs alone', async () => {
+      await settings({ initialDelay: 240, repeatInterval: 90 });
+      const tab = await open('nested');
+      await tapKey(tab, 'i');
+      assert.equal(await tab.evaluate(readerY), 0);
+      await tab.click('#settings');
+      const popup = await eventually(() => browser.findTarget((target) =>
+        target.type === 'page' && target.url.startsWith(`chrome-extension://${browser.id}/popup.html?tab=`)), 'shortcut settings window');
+      const options = await browser.attach(popup.targetId);
+      const shortcuts = async (up, down) => eventually(async () => {
+        const saved = (await readSettings()).shortcuts;
+        return saved?.up === up && saved?.down === down;
+      }, `shortcuts saved: ${up}, ${down}`);
+      const record = (direction) => options.evaluate(`(() => {
+        const button = document.querySelector('#shortcut-${direction}');
+        button.focus();
+        button.click();
+      })()`);
+      await eventually(() => options.evaluate('!document.querySelector("#visibility").hidden'), 'settings to load');
+      await record('down');
+      await tapKey(options, 'i');
+      await shortcuts(null, 'i');
+      await record('up');
+      await tapKey(options, 'i');
+      assert.match(await options.evaluate('document.querySelector("#shortcut-status").textContent'), /already scrolls down/);
+      await tapKey(options, 'Escape');
+      await shortcuts(null, 'i');
+      await record('up');
+      await tapKey(options, 'k');
+      await shortcuts('k', 'i');
+      await browser.activate(tab);
+      await tapKey(tab, 'i');
+      await expectOffset(tab, readerY, 80);
+      await tapKey(tab, 'k');
+      await expectOffset(tab, readerY, 0);
+
+      await tab.evaluate(`document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'i', code: 'KeyI', bubbles: true }))`);
+      await sendKey(tab, 'i', 'keyDown', { modifiers: 2, text: undefined });
+      await sendKey(tab, 'i', 'keyUp', { modifiers: 2 });
+      assert.equal(await tab.evaluate(readerY), 0);
+
+      await sendKey(tab, 'i', 'keyDown');
+      await expectOffset(tab, readerY, 80);
+      await sendKey(tab, 'i', 'keyDown', { autoRepeat: true });
+      await expectOffset(tab, readerY, 80);
+      await eventually(async () => await tab.evaluate(readerY) >= 240, 'custom key repeats while held');
+      await sendKey(tab, 'i', 'keyUp');
+      const stopped = await tab.evaluate(readerY);
+      await wait(270);
+      await expectOffset(tab, readerY, stopped);
+
+      await tab.click('#notes', false);
+      await tab.evaluate('document.querySelector("#notes").select()');
+      await tapKey(tab, 'i');
+      assert.equal(await tab.evaluate('document.querySelector("#notes").value'), 'i');
+      await expectOffset(tab, readerY, stopped);
+      await tab.click('#minimize');
+      await tapKey(tab, 'k');
+      await expectOffset(tab, readerY, stopped - 80);
+
+      await tab.call('Page.reload');
+      await eventually(() => tab.evaluate(`document.readyState === 'complete' && ${oneHost} === 0`), 'reload before reactivation');
+      await tapKey(tab, 'i');
+      assert.equal(await tab.evaluate(readerY), 0);
+      await browser.trigger(tab);
+      await tab.control('#restore');
+      await tapKey(tab, 'i');
+      await expectOffset(tab, readerY, 80);
+      await browser.send('Target.activateTarget', { targetId: popup.targetId });
+      await options.evaluate('document.querySelector("#clear-down").click()');
+      await shortcuts('k', null);
+      await eventually(() => options.evaluate('document.querySelector("#shortcut-down").textContent === "Unassigned"'), 'clear label');
+      await record('up');
+      await tapKey(options, 'Space');
+      await shortcuts(' ', null);
+      await eventually(() => options.evaluate('document.querySelector("#shortcut-up").textContent === "Space"'), 'Space label');
+      await browser.activate(tab);
+      await tapKey(tab, 'i');
+      await expectOffset(tab, readerY, 80);
+      await tapKey(tab, 'Space');
+      await expectOffset(tab, readerY, 0);
+      await tab.evaluate('document.querySelector("#ordinary").focus()');
+      await tapKey(tab, 'Space');
+      assert.equal(await tab.evaluate('fixture.ordinary'), 1);
       await browser.send('Target.closeTarget', { targetId: popup.targetId });
     });
 

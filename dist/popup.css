@@ -51,6 +51,16 @@ button:hover:not(:disabled) { border-color: var(--accent); filter: brightness(1.
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 13px; }
 .save-status { color: var(--muted); font-size: 12px; margin: 8px 0 0; min-block-size: 17px; }
+.shortcut-rows {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 1.3fr) auto;
+  align-items: center;
+  gap: 5px 8px;
+  font-size: 12px;
+}
+.shortcut-key { color: var(--accent); overflow-wrap: anywhere; }
+.shortcut-key[data-recording] { border-color: var(--accent); }
+#shortcut-status:empty { margin: 0; }
 
 @media (max-width: 310px) {
   main { padding: 14px; }

@@ -3,6 +3,10 @@ import type { Direction } from './scroll-engine.ts';
 
 const EDITABLE = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="combobox"], [role="spinbutton"]';
 
+export function isEditing(path: EventTarget[]): boolean {
+  return document.designMode === 'on' || path.some((target) => target instanceof Element && target.matches(EDITABLE));
+}
+
 function usable(element: Element, host: HTMLElement): boolean {
   if (!element.isConnected || element === document.body || element === document.documentElement) return false;
   for (let ancestor: Element | null = element; ancestor; ancestor = parentOf(ancestor)) {

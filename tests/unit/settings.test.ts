@@ -22,6 +22,15 @@ test('v0 settings migrate and valid custom values round-trip', () => {
   assert.deepEqual(validateSettings(saved), saved);
 });
 
+test('shortcuts are optional, case-insensitive for letters, and unique across directions', () => {
+  assert.deepEqual(validateSettings({ version: 1, scrollDistance: 140 }), { ...DEFAULTS, scrollDistance: 140 });
+  assert.deepEqual(validateSettings({ shortcuts: { up: 'ArrowUp', down: 'I' } }).shortcuts,
+    { up: 'ArrowUp', down: 'i' });
+  assert.deepEqual(validateSettings({ shortcuts: { up: 'I', down: 'i' } }).shortcuts, { up: 'i', down: null });
+  assert.deepEqual(validateSettings({ shortcuts: { up: 'Ctrl+I', down: 'Tab' } }).shortcuts, DEFAULTS.shortcuts);
+  assert.deepEqual(validateSettings({ shortcuts: { up: 'F8', down: ' ' } }).shortcuts, { up: 'F8', down: ' ' });
+});
+
 test('storage writes merge by preference key and never store unexpected keys', async (context) => {
   const storage: Record<string, unknown> = {};
   Object.defineProperty(globalThis, 'chrome', {

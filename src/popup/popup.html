@@ -55,6 +55,20 @@
       </fieldset>
 
       <fieldset disabled>
+        <legend>Keyboard shortcuts</legend>
+        <p class="hint" id="shortcut-help">Choose a key for each direction. Shortcuts work on the reading page while the controller is on.</p>
+        <div class="shortcut-rows">
+          <span>Scroll up</span>
+          <button type="button" class="shortcut-key" id="shortcut-up" aria-describedby="shortcut-help">Unassigned</button>
+          <button type="button" id="clear-up" aria-label="Clear the Scroll up shortcut">Clear</button>
+          <span>Scroll down</span>
+          <button type="button" class="shortcut-key" id="shortcut-down" aria-describedby="shortcut-help">Unassigned</button>
+          <button type="button" id="clear-down" aria-label="Clear the Scroll down shortcut">Clear</button>
+        </div>
+        <p class="hint" id="shortcut-status" role="status"></p>
+      </fieldset>
+
+      <fieldset disabled>
         <legend>Press and hold</legend>
         <label class="check"><input type="checkbox" id="autoRepeat"> Repeat while held</label>
         <div class="pair equal">

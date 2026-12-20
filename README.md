@@ -37,6 +37,12 @@ Keep the installed folder in place. If you rebuild or replace it, click **Reload
 
 Readers that change chapters without reloading keep the controller on screen. Preferences are shared across tabs, while visibility is per page.
 
+### Map your own keys
+
+Open **Settings → Keyboard shortcuts**, click the **Scroll down** assignment, then press a key such as **I**. Set **Scroll up** the same way (for example, **K**). Click **Clear** to remove either assignment.
+
+Mapped keys scroll at the same speed as the buttons and repeat while held if repeat is enabled. They work while the controller is on, including when minimized. Text fields keep their normal input, Tab and Escape stay available, and browser-reserved shortcuts may not reach the page.
+
 ### Scrolling modes
 
 | Mode | When to use it |
@@ -49,7 +55,7 @@ Readers that change chapters without reloading keep the controller on screen. Pr
 <summary><strong>See the settings window</strong></summary>
 
 <p align="center">
-  <img src="assets/readme/settings.png" width="420" alt="Settings window showing scroll distance and mode, hold timing, theme, size, glass opacity, and reset buttons.">
+  <img src="assets/readme/settings.png" width="420" alt="Settings window with K assigned to Scroll up and I assigned to Scroll down, plus scroll speed, hold timing, and appearance controls.">
 </p>
 
 Choose a distance preset (30, 50, 80, 140, or 220 px) or set a custom distance from 10–1000 px. You can switch repeat off, adjust the hold delay (150–1500 ms) and interval (50–500 ms), or change the theme, opacity, and size. Smooth scrolling applies to single clicks and respects reduced motion. Hold repeats are instant.
@@ -83,7 +89,7 @@ npm test
 npm run test:browsers
 ```
 
-**Verified:** TypeScript, the production build, nine unit tests, and headed and headless runs on Chrome and Brave. Browser tests use fresh profiles and local fixtures. See [the test report](TESTING.md) for versions, coverage, and a hands-on walkthrough.
+**Verified:** TypeScript, the production build, ten unit tests, and headed and headless runs on Chrome and Brave. Browser tests use fresh profiles and local fixtures. See [the test report](TESTING.md) for versions, coverage, and a hands-on walkthrough.
 
 Browser executables are detected on Windows. To use another install, set `MSC_CHROME_PATH` or `MSC_BRAVE_PATH` to the executable. Set `MSC_HEADED=1` to run in visible browser windows.
 

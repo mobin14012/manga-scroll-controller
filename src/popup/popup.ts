@@ -1,5 +1,6 @@
 import { DEFAULTS, LIMITS, saveSettings, watchSettings } from '../shared/settings.ts';
 import type { Settings } from '../shared/settings.ts';
+import { shortcutKey, shortcutLabel } from '../shared/shortcut-keys.ts';
 import type { VisibilityResult } from '../shared/messages.ts';
 
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -12,9 +13,13 @@ const preset = byId<HTMLSelectElement>('preset');
 const numbers = ['scrollDistance', 'initialDelay', 'repeatInterval', 'opacity'] as const;
 const checks = ['autoRepeat', 'smoothScrolling'] as const;
 const selects = ['scrollMode', 'theme', 'size'] as const;
+const directions = ['up', 'down'] as const;
+type ShortcutDirection = typeof directions[number];
+const shortcutStatus = byId('shortcut-status');
 let settings: Settings = { ...DEFAULTS };
 let visible = false;
 let saveRevision = 0;
+let recording: ShortcutDirection | null = null;
 
 const modeNotes = {
   direct: 'Scrolls the reading area directly. Recommended for most pages.',
@@ -24,6 +29,24 @@ const modeNotes = {
 
 function showOpacity(value: number): void {
   byId<HTMLOutputElement>('opacity-value').value = `${Math.round(value * 100)}%`;
+}
+
+function renderShortcuts(): void {
+  for (const direction of directions) {
+    const key = settings.shortcuts[direction];
+    const button = byId<HTMLButtonElement>(`shortcut-${direction}`);
+    const caption = recording === direction ? 'Press a key…' : shortcutLabel(key);
+    button.textContent = caption;
+    button.setAttribute('aria-label', `Scroll ${direction}: ${caption}`);
+    button.toggleAttribute('data-recording', recording === direction);
+    byId<HTMLButtonElement>(`clear-${direction}`).disabled = key === null;
+  }
+}
+
+function recordShortcut(direction: ShortcutDirection | null, message = ''): void {
+  recording = direction;
+  shortcutStatus.textContent = message;
+  renderShortcuts();
 }
 
 function render(preferences: Settings): void {
@@ -41,6 +64,7 @@ function render(preferences: Settings): void {
   for (const control of form.querySelectorAll<HTMLFieldSetElement | HTMLButtonElement>('fieldset, button')) {
     control.disabled = false;
   }
+  renderShortcuts();
 }
 
 async function save(patch: Partial<Settings>, message = 'Saved'): Promise<void> {
@@ -86,8 +110,46 @@ for (const key of selects) {
 }
 preset.addEventListener('change', () => { void save({ scrollDistance: Number(preset.value) }); });
 byId('reset-position').addEventListener('click', () => { void save({ position: null }, 'Position reset'); });
-byId('reset-settings').addEventListener('click', () => { void save(DEFAULTS, 'Defaults restored'); });
+byId('reset-settings').addEventListener('click', () => {
+  recordShortcut(null);
+  void save(DEFAULTS, 'Defaults restored');
+});
 form.addEventListener('submit', (event) => event.preventDefault());
+
+for (const direction of directions) {
+  const button = byId<HTMLButtonElement>(`shortcut-${direction}`);
+  button.addEventListener('click', () => {
+    if (recording === direction) recordShortcut(null);
+    else recordShortcut(direction, 'Press one key, or press Escape to cancel.');
+  });
+  button.addEventListener('blur', () => {
+    if (recording === direction) recordShortcut(null);
+  });
+  byId(`clear-${direction}`).addEventListener('click', () => {
+    recordShortcut(null);
+    void save({ shortcuts: { ...settings.shortcuts, [direction]: null } }, `Scroll ${direction} shortcut cleared`);
+  });
+}
+
+form.addEventListener('keydown', (event) => {
+  if (!recording || !event.isTrusted || event.key === 'Tab') return;
+  event.preventDefault();
+  if (event.repeat) return;
+  if (event.key === 'Escape') return recordShortcut(null, 'Key assignment canceled.');
+  const key = shortcutKey(event);
+  if (key === null) {
+    shortcutStatus.textContent = 'Use a single key without Ctrl, Alt, or Windows/Command.';
+    return;
+  }
+  const direction = recording;
+  const other = direction === 'up' ? 'down' : 'up';
+  if (settings.shortcuts[other] === key) {
+    shortcutStatus.textContent = `${shortcutLabel(key)} already scrolls ${other}. Choose another key.`;
+    return;
+  }
+  recordShortcut(null);
+  void save({ shortcuts: { ...settings.shortcuts, [direction]: key } }, `Scroll ${direction} set to ${shortcutLabel(key)}`);
+}, { capture: true });
 
 const stopWatching = watchSettings((preferences) => {
   render(preferences);

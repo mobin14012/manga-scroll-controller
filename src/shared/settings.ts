@@ -1,3 +1,5 @@
+import { normalizeShortcutKey } from './shortcut-keys.ts';
+
 export interface Point {
   x: number;
   y: number;
@@ -16,6 +18,7 @@ export interface Settings {
   theme: 'dark' | 'light' | 'system';
   opacity: number;
   size: 'small' | 'normal' | 'large';
+  shortcuts: Readonly<{ up: string | null; down: string | null }>;
 }
 
 export const DEFAULTS: Readonly<Settings> = Object.freeze({
@@ -31,6 +34,7 @@ export const DEFAULTS: Readonly<Settings> = Object.freeze({
   theme: 'dark',
   opacity: 0.9,
   size: 'normal',
+  shortcuts: Object.freeze({ up: null, down: null }),
 });
 
 export const LIMITS = {
@@ -67,6 +71,9 @@ export function validateSettings(raw: unknown): Settings {
   const boolean = (key: 'autoRepeat' | 'smoothScrolling' | 'minimized'): boolean =>
     typeof value[key] === 'boolean' ? value[key] : DEFAULTS[key];
   const { x, y } = record(value.position);
+  const shortcuts = record(value.shortcuts);
+  const up = normalizeShortcutKey(shortcuts.up);
+  const down = normalizeShortcutKey(shortcuts.down);
   const coordinate = (input: unknown): input is number =>
     typeof input === 'number' && Number.isFinite(input) && input >= 0 && input <= 100_000;
 
@@ -83,6 +90,7 @@ export function validateSettings(raw: unknown): Settings {
     theme: option('theme', ['dark', 'light', 'system']),
     opacity: number('opacity'),
     size: option('size', ['small', 'normal', 'large']),
+    shortcuts: { up, down: up === down ? null : down },
   };
 }
 

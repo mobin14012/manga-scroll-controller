@@ -1,9 +1,10 @@
 import { DEFAULTS, saveSettings, watchSettings } from '../shared/settings.ts';
 import type { Point, Settings } from '../shared/settings.ts';
+import { shortcutKey } from '../shared/shortcut-keys.ts';
 import type { ControllerState } from '../shared/messages.ts';
 import { createUI } from './controller-ui.ts';
 import { clampPosition, DragManager } from './drag-manager.ts';
-import { ReaderKeyboard } from './keyboard-compatibility.ts';
+import { isEditing, ReaderKeyboard } from './keyboard-compatibility.ts';
 import { PressRepeat } from './press-repeat.ts';
 import { ScrollEngine } from './scroll-engine.ts';
 import type { Direction } from './scroll-engine.ts';
@@ -19,6 +20,7 @@ class Controller {
   private readonly unwatch: () => void;
   private settings: Settings = { ...DEFAULTS };
   private press: { pointer: number; button: HTMLButtonElement } | null = null;
+  private heldKey: string | null = null;
 
   constructor() {
     this.host.id = 'manga-scroll-controller-extension-host';
@@ -37,6 +39,7 @@ class Controller {
     keyboard.start(signal);
     this.bindScroll(this.ui.up, 'up');
     this.bindScroll(this.ui.down, 'down');
+    this.bindShortcuts(signal);
     this.ui.minimize.addEventListener('click', (event) => {
       if (!event.isTrusted) return;
       this.pause();
@@ -69,10 +72,11 @@ class Controller {
 
     this.unwatch = watchSettings((settings) => {
       const before = this.settings;
-      if (settings.minimized || settings.scrollMode !== before.scrollMode ||
+      if (settings.minimized !== before.minimized || settings.scrollMode !== before.scrollMode ||
           settings.autoRepeat !== before.autoRepeat || settings.scrollDistance !== before.scrollDistance ||
           settings.initialDelay !== before.initialDelay || settings.repeatInterval !== before.repeatInterval ||
-          settings.smoothScrolling !== before.smoothScrolling) this.pause();
+          settings.smoothScrolling !== before.smoothScrolling || settings.shortcuts.up !== before.shortcuts.up ||
+          settings.shortcuts.down !== before.shortcuts.down) this.pause();
       this.settings = settings;
       this.ui.panel.hidden = false;
       this.render();
@@ -159,15 +163,12 @@ class Controller {
   private bindScroll(button: HTMLButtonElement, direction: Direction): void {
     const options = { signal: this.lifecycle.signal };
     button.addEventListener('pointerdown', (event) => {
-      if (!event.isTrusted || !event.isPrimary || event.button !== 0 || this.press || this.drag.point) return;
+      if (!event.isTrusted || !event.isPrimary || event.button !== 0 || this.press || this.heldKey || this.drag.point) return;
       event.preventDefault();
       try { button.setPointerCapture(event.pointerId); } catch { return; }
       this.press = { pointer: event.pointerId, button };
       button.dataset.pressed = '';
-      this.repeat.start(this.settings, (repeated) => {
-        if (!this.host.isConnected || document.hidden) this.pause();
-        else this.engine.step(direction, this.settings, repeated);
-      });
+      this.startPress(direction);
     }, options);
     button.addEventListener('pointermove', (event) => {
       if (!event.isTrusted || this.press?.pointer !== event.pointerId) return;
@@ -185,7 +186,45 @@ class Controller {
     }, options);
   }
 
+  private bindShortcuts(signal: AbortSignal): void {
+    const options = { signal, capture: true };
+    window.addEventListener('keydown', (event) => {
+      const key = shortcutKey(event);
+      if (key === null || this.ui.panel.hidden || !this.host.isConnected || document.hidden) return;
+      const { up, down } = this.settings.shortcuts;
+      const direction = key === up ? 'up' : key === down ? 'down' : null;
+      if (!direction) return;
+      const path = event.composedPath();
+      if (isEditing(path)) return;
+      if ((key === 'Enter' || key === ' ') && (path.includes(this.host) || path.some((target) =>
+        target instanceof Element && target.matches('button, a[href], summary, [role="button"], [role="link"]')))) return;
+      if (key.startsWith('Arrow') && this.ui.root.activeElement === this.ui.drag) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (event.repeat || this.heldKey || this.press || this.drag.point) return;
+      this.heldKey = event.code || event.key;
+      this.startPress(direction);
+    }, options);
+    window.addEventListener('keyup', (event) => {
+      if (!event.isTrusted || this.heldKey !== (event.code || event.key)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      this.stopPress();
+    }, options);
+    window.addEventListener('focusin', (event) => {
+      if (this.heldKey && isEditing(event.composedPath())) this.stopPress();
+    }, options);
+  }
+
+  private startPress(direction: Direction): void {
+    this.repeat.start(this.settings, (repeated) => {
+      if (!this.host.isConnected || document.hidden) this.pause();
+      else this.engine.step(direction, this.settings, repeated);
+    });
+  }
+
   private stopPress(): void {
+    this.heldKey = null;
     this.repeat.stop();
     this.engine.cancel(true);
     if (!this.press) return;
