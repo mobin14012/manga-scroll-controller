@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f4ff">
+  <meta name="description" content="Read manga, webcomics, and long webpages with a floating Up and Down controller. Free for Chrome and Brave, with custom keyboard shortcuts.">
+  <meta property="og:title" content="Manga Scroll Controller — Read at your own pace">
+  <meta property="og:description" content="Click, hold, or map your own keys. Download the free extension for Chrome and Brave.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mobin14012.github.io/manga-scroll-controller/">
+  <meta property="og:image" content="https://mobin14012.github.io/manga-scroll-controller/assets/controller.png">
+  <link rel="canonical" href="https://mobin14012.github.io/manga-scroll-controller/">
+  <link rel="icon" href="assets/icon.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="demo.js" defer></script>
+  <title>Manga Scroll Controller — Read at your own pace</title>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header" id="top">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top"><img src="assets/icon.png" width="35" height="35" alt=""> Manga Scroll Controller</a>
+      <nav aria-label="Main navigation">
+        <a href="#demo">Demo</a>
+        <a href="#install">Install</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="header-download" href="#download">Download <span aria-hidden="true">↓</span></a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="wrap hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="kicker">Browser extension <span class="edition">V1.1.0</span></p>
+        <h1 id="hero-title">Read at your <em>own pace.</em></h1>
+        <p class="intro">Keep reading when an arrow key lets you down. Click the floating controller to move a little, hold it to keep going, or set a key that works for you.</p>
+        <div class="actions">
+          <a class="button" href="https://github.com/mobin14012/manga-scroll-controller/releases/download/v1.1.0/manga-scroll-controller-1.1.0.zip">
+            Download extension ZIP <span aria-hidden="true">↓</span>
+          </a>
+          <a class="text-link" href="#install">Installation guide <span aria-hidden="true">↘</span></a>
+        </div>
+        <p class="meta">Chrome &amp; Brave · Free and open source · No account</p>
+      </div>
+
+      <figure class="demo" id="demo">
+        <div class="demo-bar">
+          <span class="traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>Interactive reader</span>
+          <span class="demo-badge">Try it</span>
+        </div>
+        <div class="reader-stage">
+          <div class="reader" tabindex="0" role="region" aria-label="Sample comic chapter" aria-describedby="demo-help">
+            <div class="chapter">
+              <p class="kicker">Sample chapter / 01</p>
+              <h2>Field Notes<br>from the Moon</h2>
+              <img src="assets/moon-chapter.svg" width="450" height="1060" alt="Three comic panels: a moon above jagged hills, a small house under stars, and the rising sun over a winding trail.">
+            </div>
+          </div>
+          <div class="demo-controller" aria-label="Demo scroll controls" hidden>
+            <button type="button" data-step="-1" aria-label="Scroll demo up"><span aria-hidden="true">⌃</span> Up</button>
+            <button type="button" data-step="1" aria-label="Scroll demo down"><span aria-hidden="true">⌄</span> Down</button>
+          </div>
+        </div>
+        <figcaption class="demo-footer">
+          <span id="demo-help"><span data-demo-hint hidden>Click or hold Up / Down. Focus the comic to try <kbd>K</kbd> / <kbd>I</kbd>.</span><noscript>Scroll the sample comic with your mouse or keyboard.</noscript></span>
+          <progress value="0" max="100" aria-label="Demo reading progress" hidden></progress>
+        </figcaption>
+      </figure>
+    </section>
+
+    <div class="highlights">
+      <ul class="wrap">
+        <li><span aria-hidden="true">↑↓</span> Click or hold to scroll</li>
+        <li><span aria-hidden="true">K / I</span> Map your own keys</li>
+        <li><span aria-hidden="true">○</span> Preferences stay on your device</li>
+      </ul>
+    </div>
+
+    <section class="wrap section features" id="features" aria-labelledby="features-title">
+      <div>
+        <p class="kicker">Reading controls</p>
+        <h2 id="features-title">Get the controls out of the way.</h2>
+        <div class="feature-list">
+          <article><h3>Keep your place</h3><p>Drag the controller to either side or minimize it to a small button. Your position is remembered.</p></article>
+          <article><h3>Use keys that work</h3><p>Assign one key to Up and another to Down. Shortcuts repeat while held and leave text fields alone.</p></article>
+          <article><h3>Scroll the reading pane</h3><p>Direct Scroll works on long pages and nested readers. Try Keyboard Compatibility or Hybrid for reader apps that handle arrow events.</p></article>
+        </div>
+      </div>
+      <figure class="settings">
+        <a href="assets/settings.png"><img src="assets/settings.png" width="460" height="924" alt="Extension settings with K assigned to Scroll up and I assigned to Scroll down." loading="lazy" decoding="async"></a>
+        <figcaption>Actual extension settings · click to enlarge</figcaption>
+      </figure>
+    </section>
+
+    <section class="wrap section" id="install" aria-labelledby="install-title">
+      <p class="kicker">Install in Chrome or Brave</p>
+      <h2 id="install-title">Start with a chapter.</h2>
+      <ol class="steps">
+        <li><span aria-hidden="true">01</span><h3>Download and extract</h3><p>Download the extension ZIP and extract it to a folder you plan to keep.</p></li>
+        <li><span aria-hidden="true">02</span><h3>Load the extension</h3><p>Open <code>chrome://extensions/</code> or <code>brave://extensions/</code>. Enable <strong>Developer mode</strong>, then choose <strong>Load unpacked</strong> and select the folder containing <code>manifest.json</code>.</p></li>
+        <li><span aria-hidden="true">03</span><h3>Open a reading page</h3><p>Pin Manga Scroll Controller from the Extensions menu. Open a chapter and click its toolbar icon to show the controller.</p></li>
+      </ol>
+    </section>
+
+    <section class="wrap section faq" id="faq" aria-labelledby="faq-title">
+      <div>
+        <p class="kicker">Support</p>
+        <h2 id="faq-title">Before you start.</h2>
+        <p>Have a question or an idea? <a class="text-link" href="https://github.com/mobin14012/manga-scroll-controller/issues">Open an issue on GitHub</a>.</p>
+      </div>
+      <div class="questions">
+        <details><summary>Do I need the Chrome Web Store?</summary><p>No. This is a <strong>Load unpacked</strong> install from the GitHub release. You don’t need Node.js or a separate installer.</p></details>
+        <details><summary>Can I use it with a broken Down key?</summary><p>Yes. Use the floating mouse buttons, or open Settings → Keyboard shortcuts and click the Scroll down assignment. Press any supported replacement key, such as <kbd>I</kbd>.</p></details>
+        <details><summary>What if the wrong area scrolls?</summary><p>Click or wheel in the reading pane, then try again. Some embedded readers need to be opened in their own tab; internal browser pages block extension injection.</p></details>
+        <details><summary>Does it track what I read?</summary><p>No. The extension activates on the tab you choose. It saves your preferences locally and does not track browsing or send data.</p></details>
+      </div>
+    </section>
+
+    <section class="wrap section" id="download" aria-labelledby="download-title">
+      <div class="download">
+        <div><p class="kicker">Version 1.1.0</p><h2 id="download-title">Ready for the next chapter?</h2><p>Download the extension and set up your reading controls.</p></div>
+        <div class="download-actions">
+          <a class="button" href="https://github.com/mobin14012/manga-scroll-controller/releases/download/v1.1.0/manga-scroll-controller-1.1.0.zip">Download extension ZIP <span aria-hidden="true">↓</span></a>
+          <a class="text-link" href="https://github.com/mobin14012/manga-scroll-controller/releases/tag/v1.1.0">Release notes <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <a class="brand" href="#top"><img src="assets/icon.png" width="30" height="30" alt=""> Manga Scroll Controller</a>
+      <nav aria-label="Project links">
+        <a href="https://github.com/mobin14012/manga-scroll-controller">GitHub</a>
+        <a href="https://github.com/mobin14012/manga-scroll-controller/issues">Feedback</a>
+        <a href="https://github.com/mobin14012/manga-scroll-controller/blob/main/LICENSE">MIT License</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -4,6 +4,8 @@
 <h1 align="center">Manga Scroll Controller</h1>
 <p align="center"><strong>Read with your mouse.</strong> Click to scroll a little. Hold to keep going.</p>
 <p align="center">
+  <a href="https://mobin14012.github.io/manga-scroll-controller/">Website &amp; demo</a> ·
+  <a href="https://github.com/mobin14012/manga-scroll-controller/releases/latest">Download</a> ·
   <a href="#install-in-chrome-or-brave">Install</a> ·
   <a href="#use-the-controller">Controls</a> ·
   <a href="#troubleshooting">Troubleshooting</a> ·
@@ -18,9 +20,9 @@ A lightweight Chrome and Brave extension for manga, webcomics, and long webpages
 
 **The extension is already built. You don’t need Node.js to install it.**
 
-1. On GitHub, choose **Code → Download ZIP**, then extract it. If you already have the project folder, skip this step.
+1. Download the extension ZIP from the [latest GitHub release](https://github.com/mobin14012/manga-scroll-controller/releases/latest) and extract it.
 2. Open `chrome://extensions/` in Chrome or `brave://extensions/` in Brave, then turn on **Developer mode**.
-3. Click **Load unpacked** and select [`dist/`](dist/) from the extracted project. This is the folder that contains the built `manifest.json`.
+3. Click **Load unpacked** and select the extracted folder containing `manifest.json`. If you downloaded the whole source repository instead, select its [`dist/`](dist/) folder.
 4. Pin **Manga Scroll Controller** from the browser’s Extensions menu. Open a chapter or webpage and click its toolbar icon.
 
 Keep the installed folder in place. If you rebuild or replace it, click **Reload** on its extension card and refresh any pages where you were using it.
