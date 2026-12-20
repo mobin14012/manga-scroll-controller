@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manga Scroll Controller — Settings</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <svg aria-hidden="true" viewBox="0 0 44 44" class="logo">
+        <rect width="44" height="44" rx="13" fill="#d2bdff"/>
+        <path d="m14 18 8-6 8 6m-16 8 8 6 8-6" fill="none" stroke="#221638" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <h1>Reading controls</h1>
+        <p class="brand">Manga Scroll Controller</p>
+      </div>
+    </header>
+
+    <div class="page-control">
+      <p id="visibility-note">Use the toolbar icon on a reading page to show or hide the controller.</p>
+      <button type="button" id="visibility" hidden aria-describedby="visibility-note">Hide controller</button>
+    </div>
+
+    <form id="preferences" autocomplete="off">
+      <fieldset disabled>
+        <legend>Scrolling</legend>
+        <div class="pair">
+          <label>Distance preset
+            <select id="preset">
+              <option value="30">Very slow · 30 px</option>
+              <option value="50">Slow · 50 px</option>
+              <option value="80">Normal · 80 px</option>
+              <option value="140">Fast · 140 px</option>
+              <option value="220">Very fast · 220 px</option>
+              <option value="" disabled>Custom</option>
+            </select>
+          </label>
+          <label>Distance (px)
+            <input type="number" id="scrollDistance" inputmode="numeric" required>
+          </label>
+        </div>
+        <label>Scroll mode
+          <select id="scrollMode" aria-describedby="mode-note">
+            <option value="direct">Direct scroll</option>
+            <option value="keyboard">Keyboard compatibility</option>
+            <option value="hybrid">Hybrid</option>
+          </select>
+        </label>
+        <p id="mode-note" class="hint">Scrolls the reading area directly. Recommended for most pages.</p>
+        <label class="check"><input type="checkbox" id="smoothScrolling"> Smooth single clicks</label>
+      </fieldset>
+
+      <fieldset disabled>
+        <legend>Press and hold</legend>
+        <label class="check"><input type="checkbox" id="autoRepeat"> Repeat while held</label>
+        <div class="pair equal">
+          <label>Start after (ms)
+            <input type="number" id="initialDelay" inputmode="numeric" required>
+          </label>
+          <label>Repeat every (ms)
+            <input type="number" id="repeatInterval" inputmode="numeric" required>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset disabled>
+        <legend>Appearance</legend>
+        <div class="pair equal">
+          <label>Theme
+            <select id="theme">
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
+              <option value="system">Match system</option>
+            </select>
+          </label>
+          <label>Size
+            <select id="size">
+              <option value="small">Small</option>
+              <option value="normal">Normal</option>
+              <option value="large">Large</option>
+            </select>
+          </label>
+        </div>
+        <label for="opacity">Glass opacity <output id="opacity-value" for="opacity">90%</output></label>
+        <input type="range" id="opacity" step="0.01">
+      </fieldset>
+
+      <div class="actions">
+        <button type="button" id="reset-position" disabled>Reset position</button>
+        <button type="button" id="reset-settings" disabled>Restore defaults</button>
+      </div>
+      <p class="save-status" id="save-status" role="status">Loading preferences…</p>
+    </form>
+  </main>
+</body>
+</html>

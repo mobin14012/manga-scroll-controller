@@ -1,0 +1,19 @@
+{
+  "name": "manga-scroll-controller",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-transform-types --test tests/unit/*.test.ts",
+    "test:browsers": "node --test tests/integration/*.test.mjs",
+    "test:fixtures": "node tests/integration/server.mjs"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.0",
+    "esbuild": "^0.28.0",
+    "typescript": "^5.9.3"
+  }
+}

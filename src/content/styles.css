@@ -1,0 +1,111 @@
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+section {
+  --ink: #f8f5ff;
+  --muted: #c7badb;
+  --glass: 30 25 41;
+  --accent: #d2bdff;
+  --accent-ink: #221638;
+  --line: rgb(232 218 255 / 24%);
+  --key: rgb(248 245 255 / 10%);
+  --hover: #ebe0ff;
+  --height: 46px;
+  position: absolute;
+  inline-size: 150px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  color: var(--ink);
+  background: rgb(var(--glass) / var(--glass-opacity, .9));
+  box-shadow: 0 5px 20px #10091e52;
+  backdrop-filter: blur(12px);
+  font: 600 14px/1.25 system-ui, sans-serif;
+  letter-spacing: normal;
+  text-align: start;
+  user-select: none;
+  pointer-events: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+section[data-theme="light"] {
+  --ink: #21172f;
+  --muted: #4e4163;
+  --glass: 250 246 255;
+  --accent: #55338d;
+  --accent-ink: #fff;
+  --line: rgb(43 26 70 / 30%);
+  --key: rgb(51 26 87 / 9%);
+  --hover: #442775;
+}
+
+@media (prefers-color-scheme: light) {
+  section[data-theme="system"] {
+    --ink: #21172f;
+    --muted: #4e4163;
+    --glass: 250 246 255;
+    --accent: #55338d;
+    --accent-ink: #fff;
+    --line: rgb(43 26 70 / 30%);
+    --key: rgb(51 26 87 / 9%);
+    --hover: #442775;
+  }
+}
+
+section[data-size="small"] { --height: 44px; inline-size: 130px; }
+section[data-size="large"] { --height: 56px; inline-size: 180px; }
+section[data-minimized] { inline-size: max-content; padding: 3px; border-radius: 14px; }
+section[data-dragging] { box-shadow: 0 0 0 2px var(--accent), 0 8px 25px #10091e66; }
+
+#expanded { display: grid; gap: 5px; }
+.tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
+button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0 2px;
+  color: inherit;
+  background: var(--key);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font: inherit;
+  cursor: pointer;
+  touch-action: none;
+  transition: background-color 140ms, border-color 140ms;
+}
+button svg {
+  inline-size: 18px;
+  block-size: 18px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+button:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
+button:hover, button[data-pressed] { border-color: var(--line); background: var(--line); }
+.tools button { min-block-size: 38px; color: var(--muted); background: transparent; }
+.tools button:hover { background: var(--key); color: var(--ink); }
+#drag { cursor: grab; }
+[data-dragging] #drag { cursor: grabbing; color: var(--ink); }
+#up, #down {
+  min-block-size: var(--height);
+  letter-spacing: .11em;
+  font-weight: 750;
+  font-size: 12px;
+}
+#down, #restore { color: var(--accent-ink); background: var(--accent); }
+#down:hover, #down[data-pressed], #restore:hover { background: var(--hover); }
+#down:focus-visible, #restore:focus-visible { outline-color: var(--accent-ink); }
+#restore { inline-size: var(--height); min-block-size: var(--height); max-inline-size: 100%; }
+.status { margin: 3px 2px 2px; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+
+@media (prefers-reduced-motion: reduce) {
+  button { transition: none; }
+}
