@@ -8,6 +8,7 @@ export interface Point {
 export interface Settings {
   version: 1;
   scrollDistance: number;
+  autoScrollSpeed: number;
   scrollMode: 'direct' | 'keyboard' | 'hybrid';
   autoRepeat: boolean;
   initialDelay: number;
@@ -24,6 +25,7 @@ export interface Settings {
 export const DEFAULTS: Readonly<Settings> = Object.freeze({
   version: 1,
   scrollDistance: 80,
+  autoScrollSpeed: 120,
   scrollMode: 'direct',
   autoRepeat: true,
   initialDelay: 350,
@@ -39,6 +41,7 @@ export const DEFAULTS: Readonly<Settings> = Object.freeze({
 
 export const LIMITS = {
   scrollDistance: [10, 1000],
+  autoScrollSpeed: [25, 800],
   initialDelay: [150, 1500],
   repeatInterval: [50, 500],
   opacity: [0.75, 1],
@@ -80,6 +83,7 @@ export function validateSettings(raw: unknown): Settings {
   return {
     version: 1,
     scrollDistance: number('scrollDistance'),
+    autoScrollSpeed: number('autoScrollSpeed'),
     scrollMode: option('scrollMode', ['direct', 'keyboard', 'hybrid']),
     autoRepeat: boolean('autoRepeat'),
     initialDelay: number('initialDelay'),

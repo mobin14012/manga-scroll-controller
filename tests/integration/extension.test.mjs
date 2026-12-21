@@ -359,6 +359,62 @@ for (const name of ['Chrome', 'Brave']) {
       await browser.send('Target.closeTarget', { targetId: popup.targetId });
     });
 
+    await suite.test('hands-free auto scroll moves the reader and stops on request, at the end, and when hidden', async () => {
+      await settings({ scrollMode: 'keyboard' });
+      const tab = await open('nested');
+      await tab.click('#settings');
+      const popup = await eventually(() => browser.findTarget((target) =>
+        target.type === 'page' && target.url.startsWith(`chrome-extension://${browser.id}/popup.html?tab=`)), 'auto-scroll settings');
+      const options = await browser.attach(popup.targetId);
+      await eventually(() => options.evaluate('document.querySelector("#autoScrollSpeed").value === "120"'), 'default auto-scroll speed');
+      await options.evaluate(`(() => {
+        const input = document.querySelector('#autoScrollSpeed');
+        input.value = '540';
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      })()`);
+      await eventually(async () => (await readSettings()).autoScrollSpeed === 540, 'auto-scroll speed saved');
+      await browser.send('Target.closeTarget', { targetId: popup.targetId });
+      await browser.activate(tab);
+
+      const stopped = async () => {
+        const offset = await tab.evaluate(readerY);
+        await wait(220);
+        await expectOffset(tab, readerY, offset);
+      };
+      await tab.click('#auto');
+      await eventually(async () => await tab.evaluate(readerY) >= 100, 'continuous movement without a held button');
+      assert.equal(await tab.evaluate(y), 0);
+      assert.equal(await tab.evaluate('fixture.keys.length'), 0);
+      await tab.click('#auto');
+      await stopped();
+      const pausedAt = await tab.evaluate(readerY);
+      await tab.click('#auto');
+      await eventually(async () => await tab.evaluate(readerY) >= pausedAt + 60, 'resume from current position');
+      await tapKey(tab, 'Escape');
+      await stopped();
+
+      const end = await tab.evaluate(`(() => {
+        const reader=document.querySelector('#reader');
+        const end=reader.scrollHeight-reader.clientHeight;
+        reader.scrollTo({ top:end-60, behavior:'instant' });
+        return end;
+      })()`);
+      await tab.click('#auto');
+      await expectOffset(tab, readerY, end);
+      await eventually(() => tab.box('#status'), 'auto-scroll end message');
+      await tab.evaluate('document.querySelector("#reader").scrollTo({top:100,behavior:"instant"})');
+      await stopped();
+
+      await tab.click('#auto');
+      await eventually(async () => await tab.evaluate(readerY) >= 150, 'start after reaching the end');
+      await browser.trigger(tab);
+      await eventually(async () => await tab.evaluate(oneHost) === 0, 'controller off');
+      await stopped();
+      await browser.trigger(tab);
+      await tab.control('#auto');
+      await stopped();
+    });
+
     await suite.test('fullscreen, browser zoom, viewport resize, and restricted-page feedback', async () => {
       await settings({ position: { x: 10000, y: 10000 } });
       const tab = await open('nested');

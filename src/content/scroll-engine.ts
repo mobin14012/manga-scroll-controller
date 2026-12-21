@@ -14,6 +14,17 @@ function scroller(target: ReadingTarget): Element | null {
   return target instanceof Element ? target : document.scrollingElement;
 }
 
+function scrollEnd(element: Element | null): number {
+  return element
+    ? element.scrollHeight - element.clientHeight
+    : (document.documentElement?.scrollHeight ?? 0) - window.innerHeight;
+}
+
+function move(target: ReadingTarget, top: number, behavior: ScrollBehavior = 'instant'): void {
+  const destination = target === document.scrollingElement ? window : target;
+  destination.scrollBy({ top, left: 0, behavior });
+}
+
 function anchorAt(reader: Element | null, host: HTMLElement) {
   const rect = reader && reader !== document.scrollingElement ? reader.getBoundingClientRect() : null;
   const left = Math.max(0, rect?.left ?? 0);
@@ -51,16 +62,72 @@ function observeMovement(target: ReadingTarget, host: HTMLElement): () => boolea
 export class ScrollEngine {
   private pending: { timer: number; repeated: boolean } | null = null;
   private readonly clicks: { direction: Direction; settings: Settings }[] = [];
+  private autoFrame: number | null = null;
 
   constructor(
     private readonly targets: ScrollTargets,
     private readonly keyboard: ReaderKeyboard,
     private readonly host: HTMLElement,
     private readonly announce: (message: string) => void,
+    private readonly showAutoState: (running: boolean) => void,
   ) {}
+
+  toggleAuto(speed: number): void {
+    if (this.autoFrame !== null) {
+      this.stopAuto();
+      return;
+    }
+    if (!this.host.isConnected || document.hidden) return;
+    const target = this.targets.get();
+    const element = scroller(target);
+    const route = location.href;
+    let offset = element?.scrollTop ?? window.scrollY;
+    const end = scrollEnd(element);
+    if (end <= 1) return this.announce('No scrollable area');
+    if (offset >= end - 0.5) return this.announce('End of reading area');
+
+    let previousFrame = performance.now();
+    let lastMovement = previousFrame;
+    let remaining = 0;
+    const finish = (message: string) => {
+      this.stopAuto();
+      this.announce(message);
+    };
+    const animate = (time: number) => {
+      if (!this.host.isConnected || document.hidden || route !== location.href || element?.isConnected === false) {
+        this.stopAuto();
+        return;
+      }
+      const current = element?.scrollTop ?? window.scrollY;
+      if (current >= scrollEnd(element) - 0.5) return finish('End of reading area');
+      if (current > offset) lastMovement = time;
+      else if (time - lastMovement > 400) return finish('Auto scroll could not move this page');
+      offset = current;
+      // Keep fractional distance at low speeds and avoid jumping after a stalled frame.
+      remaining += speed * Math.max(0, Math.min(50, time - previousFrame)) / 1000;
+      previousFrame = time;
+      const pixels = Math.floor(remaining);
+      if (pixels > 0) {
+        move(target, pixels);
+        remaining -= pixels;
+      }
+      this.autoFrame = requestAnimationFrame(animate);
+    };
+    this.announce('');
+    this.showAutoState(true);
+    this.autoFrame = requestAnimationFrame(animate);
+  }
+
+  stopAuto(): void {
+    if (this.autoFrame === null) return;
+    cancelAnimationFrame(this.autoFrame);
+    this.autoFrame = null;
+    this.showAutoState(false);
+  }
 
   step(direction: Direction, settings: Settings, repeated: boolean): void {
     if (!this.host.isConnected || document.hidden) return;
+    this.stopAuto();
     const target = this.targets.get();
     if (settings.scrollMode === 'direct') {
       this.direct(target, direction, settings, repeated);
@@ -111,9 +178,7 @@ export class ScrollEngine {
 
   private direct(target: ReadingTarget, direction: Direction, settings: Settings, repeated: boolean): void {
     const element = scroller(target);
-    const max = element
-      ? element.scrollHeight - element.clientHeight
-      : (document.documentElement?.scrollHeight ?? 0) - window.innerHeight;
+    const max = scrollEnd(element);
     const offset = element?.scrollTop ?? window.scrollY;
     if (max <= 1) return this.announce('No scrollable area');
     if (direction === 'up' ? offset <= 0.5 : offset >= max - 0.5) {
@@ -121,8 +186,6 @@ export class ScrollEngine {
     }
     this.announce('');
     const smooth = settings.smoothScrolling && !repeated && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const options: ScrollToOptions = { top: signedDistance(direction, settings.scrollDistance), left: 0, behavior: smooth ? 'smooth' : 'instant' };
-    if (target === document.scrollingElement) window.scrollBy(options);
-    else target.scrollBy(options);
+    move(target, signedDistance(direction, settings.scrollDistance), smooth ? 'smooth' : 'instant');
   }
 }

@@ -2,7 +2,7 @@
   <img src="assets/icons/icon-128.png" width="72" height="72" alt="">
 </p>
 <h1 align="center">Manga Scroll Controller</h1>
-<p align="center"><strong>Read with your mouse.</strong> Click to scroll a little. Hold to keep going.</p>
+<p align="center"><strong>Read at your own pace.</strong> Click, hold, use your own keys, or scroll hands-free.</p>
 <p align="center">
   <a href="https://mobin14012.github.io/manga-scroll-controller/">Website &amp; demo</a> ·
   <a href="https://github.com/mobin14012/manga-scroll-controller/releases/latest">Download</a> ·
@@ -12,7 +12,7 @@
   <a href="TESTING.md">Test report</a>
 </p>
 
-![The floating Manga Scroll Controller over a demo comic chapter, with a highlighted Down button, an Up button, and controls to drag, open settings, and minimize](assets/readme/controller.png)
+![The floating Manga Scroll Controller over a demo comic chapter, with Up, Down, and Auto buttons](assets/readme/controller.png)
 
 A lightweight Chrome and Brave extension for manga, webcomics, and long webpages. It scrolls the reading pane even when the site doesn’t respond to arrow keys. **No keyboard, account, or background website access required.**
 
@@ -32,12 +32,19 @@ Keep the installed folder in place. If you rebuild or replace it, click **Reload
 | Control | What it does |
 | --- | --- |
 | **UP / DOWN** | Click for an 80 px step by default. Hold to start repeating after 350 ms, then every 100 ms. Release or move off the button to stop. |
+| **AUTO** | Start or stop hands-free downward scrolling. Set the speed under **Settings → Auto scroll**. |
 | **Two-line handle** | Drag the controller anywhere it fits. Its position is saved. |
 | **Minus** | Collapse the controller into a small two-arrow button. Click that button to restore it. |
 | **Sliders** | Open settings for speed, hold timing, appearance, and scroll mode. Changes save automatically. |
 | **Toolbar icon** | Show or hide the controller in the active tab. Click it again after a full page reload or navigation. |
 
 Readers that change chapters without reloading keep the controller on screen. Preferences are shared across tabs, while visibility is per page.
+
+### Scroll hands-free
+
+Click **AUTO** once and the reading area moves downward at **120 px per second** by default. Set a speed from 25–800 px/s in **Settings → Auto scroll**. Click **AUTO** again or press **Escape** to stop. Manual scroll controls or wheel movement, changing tabs, minimizing or hiding the controller, and reaching the end also stop it.
+
+Auto scroll uses the page’s native scrollable reading area, even when your manual controls use Keyboard Compatibility or Hybrid. It does not turn chapters or scroll a canvas-only reader.
 
 ### Map your own keys
 
@@ -57,7 +64,7 @@ Mapped keys scroll at the same speed as the buttons and repeat while held if rep
 <summary><strong>See the settings window</strong></summary>
 
 <p align="center">
-  <img src="assets/readme/settings.png" width="420" alt="Settings window with K assigned to Scroll up and I assigned to Scroll down, plus scroll speed, hold timing, and appearance controls.">
+  <img src="assets/readme/settings.png" width="420" alt="Settings window showing keyboard shortcuts, auto-scroll speed, hold timing, and appearance controls.">
 </p>
 
 Choose a distance preset (30, 50, 80, 140, or 220 px) or set a custom distance from 10–1000 px. You can switch repeat off, adjust the hold delay (150–1500 ms) and interval (50–500 ms), or change the theme, opacity, and size. Smooth scrolling applies to single clicks and respects reduced motion. Hold repeats are instant.
@@ -91,7 +98,7 @@ npm test
 npm run test:browsers
 ```
 
-**Verified:** TypeScript, the production build, ten unit tests, and headed and headless runs on Chrome and Brave. Browser tests use fresh profiles and local fixtures. See [the test report](TESTING.md) for versions, coverage, and a hands-on walkthrough.
+**Verified:** TypeScript, the production build, eleven unit tests, and browser runs on Chrome and Brave. Browser tests use fresh profiles and local fixtures. See [the test report](TESTING.md) for versions, coverage, and a hands-on walkthrough.
 
 Browser executables are detected on Windows. To use another install, set `MSC_CHROME_PATH` or `MSC_BRAVE_PATH` to the executable. Set `MSC_HEADED=1` to run in visible browser windows.
 

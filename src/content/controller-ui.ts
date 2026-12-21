@@ -4,6 +4,7 @@ const SVG = 'http://www.w3.org/2000/svg';
 const ICONS = {
   up: 'm5 14 7-7 7 7',
   down: 'm5 10 7 7 7-7',
+  auto: 'm8 5 11 7-11 7z',
   drag: 'M5 9h14M5 15h14',
   settings: 'M4 7h16M4 17h16M9 4v6m6 4v6',
   minimize: 'M6 12h12',
@@ -51,6 +52,13 @@ export function createUI(host: HTMLElement) {
   restore.setAttribute('aria-expanded', 'false');
   const up = button('up', 'Scroll up', 'UP');
   const down = button('down', 'Scroll down', 'DOWN');
+  const auto = button('auto', 'Auto scroll', 'AUTO');
+  function showAutoState(running: boolean): void {
+    auto.setAttribute('aria-pressed', String(running));
+    auto.title = running ? 'Stop auto scroll' : 'Start auto scroll';
+    auto.querySelector('path')?.setAttribute('d', running ? 'M9 5v14m6-14v14' : ICONS.auto);
+  }
+  showAutoState(false);
   const status = document.createElement('div');
   status.id = 'status';
   status.className = 'status';
@@ -58,7 +66,7 @@ export function createUI(host: HTMLElement) {
   status.hidden = true;
 
   tools.append(drag, settings, minimize);
-  expanded.append(tools, up, down, status);
+  expanded.append(tools, up, down, auto, status);
   panel.append(expanded, restore);
   root.append(panel);
   // Isolate bubbling control events without interfering with ordinary page input.
@@ -66,5 +74,5 @@ export function createUI(host: HTMLElement) {
     'mousedown', 'mouseup', 'keydown', 'keyup', 'touchstart', 'touchend', 'touchmove', 'wheel']) {
     panel.addEventListener(event, (input) => input.stopPropagation());
   }
-  return { root, panel, expanded, status, drag, settings, minimize, restore, up, down };
+  return { root, panel, expanded, status, drag, settings, minimize, restore, up, down, auto, showAutoState };
 }

@@ -31,6 +31,13 @@ test('shortcuts are optional, case-insensitive for letters, and unique across di
   assert.deepEqual(validateSettings({ shortcuts: { up: 'F8', down: ' ' } }).shortcuts, { up: 'F8', down: ' ' });
 });
 
+test('auto-scroll speed is validated without changing existing preferences', () => {
+  assert.equal(validateSettings({ autoScrollSpeed: 25 }).autoScrollSpeed, 25);
+  assert.equal(validateSettings({ autoScrollSpeed: 800 }).autoScrollSpeed, 800);
+  assert.equal(validateSettings({ autoScrollSpeed: 801, scrollDistance: 30 }).autoScrollSpeed, 120);
+  assert.equal(validateSettings({ autoScrollSpeed: 0, scrollDistance: 30 }).scrollDistance, 30);
+});
+
 test('storage writes merge by preference key and never store unexpected keys', async (context) => {
   const storage: Record<string, unknown> = {};
   Object.defineProperty(globalThis, 'chrome', {

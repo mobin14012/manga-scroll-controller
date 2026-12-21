@@ -28,7 +28,7 @@ class Controller {
     const options = { signal };
     const keyboard = new ReaderKeyboard(this.host);
     const targets = new ScrollTargets(this.host);
-    this.engine = new ScrollEngine(targets, keyboard, this.host, (message) => this.announce(message));
+    this.engine = new ScrollEngine(targets, keyboard, this.host, (message) => this.announce(message), this.ui.showAutoState);
     this.drag = new DragManager(
       this.ui.drag, this.ui.panel, (point) => this.place(point), (position) => this.update({ position }), signal,
     );
@@ -40,6 +40,20 @@ class Controller {
     this.bindScroll(this.ui.up, 'up');
     this.bindScroll(this.ui.down, 'down');
     this.bindShortcuts(signal);
+    this.ui.auto.addEventListener('click', (event) => {
+      if (!event.isTrusted) return;
+      this.engine.cancel();
+      this.stopPress();
+      this.engine.toggleAuto(this.settings.autoScrollSpeed);
+    }, options);
+    for (const eventName of ['wheel', 'touchmove'] as const) {
+      window.addEventListener(eventName, (event) => {
+        if (event.isTrusted) this.engine.stopAuto();
+      }, { signal, passive: true, capture: true });
+    }
+    window.addEventListener('keydown', (event) => {
+      if (event.isTrusted && event.key === 'Escape') this.engine.stopAuto();
+    }, { signal, capture: true });
     this.ui.minimize.addEventListener('click', (event) => {
       if (!event.isTrusted) return;
       this.pause();
@@ -74,6 +88,7 @@ class Controller {
       const before = this.settings;
       if (settings.minimized !== before.minimized || settings.scrollMode !== before.scrollMode ||
           settings.autoRepeat !== before.autoRepeat || settings.scrollDistance !== before.scrollDistance ||
+          settings.autoScrollSpeed !== before.autoScrollSpeed ||
           settings.initialDelay !== before.initialDelay || settings.repeatInterval !== before.repeatInterval ||
           settings.smoothScrolling !== before.smoothScrolling || settings.shortcuts.up !== before.shortcuts.up ||
           settings.shortcuts.down !== before.shortcuts.down) this.pause();
@@ -235,6 +250,7 @@ class Controller {
   }
 
   private pause(): void {
+    this.engine.stopAuto();
     this.engine.cancel();
     this.stopPress();
     this.drag.stop(false);

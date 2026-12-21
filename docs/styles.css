@@ -151,7 +151,8 @@ p { margin: 0; }
   user-select: none;
   cursor: pointer;
 }
-.demo-controller button:last-child { background: var(--lavender); color: var(--ink); }
+.demo-controller button[data-step="1"] { background: var(--lavender); color: var(--ink); }
+.demo-controller button[data-auto][aria-pressed="true"] { background: var(--lime); color: var(--ink); }
 .demo-controller button:hover, .demo-controller button:active { filter: brightness(1.14); }
 .demo-controller button:focus-visible { outline-color: var(--lime); }
 .demo-footer { justify-content: space-between; color: var(--muted); min-height: 47px; }

@@ -103,6 +103,8 @@ button:hover, button[data-pressed] { border-color: var(--line); background: var(
 #down, #restore { color: var(--accent-ink); background: var(--accent); }
 #down:hover, #down[data-pressed], #restore:hover { background: var(--hover); }
 #down:focus-visible, #restore:focus-visible { outline-color: var(--accent-ink); }
+#auto { min-block-size: 38px; letter-spacing: .09em; font-size: 11px; }
+#auto[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--key); }
 #restore { inline-size: var(--height); min-block-size: var(--height); max-inline-size: 100%; }
 .status { margin: 3px 2px 2px; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
 
